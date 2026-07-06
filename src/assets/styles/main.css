@@ -1,0 +1,129 @@
+/* GB/T 9704 Format Helper — Main Styles */
+
+:root {
+  --primary: #c00000;
+  --primary-light: #e8c0c0;
+  --bg: #f5f5f5;
+  --bg-card: #ffffff;
+  --text: #333333;
+  --text-secondary: #666666;
+  --border: #d0d0d0;
+  --success: #008000;
+  --warning: #cc7700;
+  --error: #cc0000;
+  --radius: 6px;
+  --shadow: 0 1px 3px rgba(0,0,0,0.1);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+  font-size: 14px;
+  color: var(--text);
+  background: var(--bg);
+}
+
+/* ── Panel ── */
+.panel { margin-bottom: 16px; }
+.panel h2 {
+  font-size: 16px;
+  font-weight: 600;
+  margin-bottom: 12px;
+  padding-bottom: 8px;
+  border-bottom: 2px solid var(--primary);
+}
+
+.panel-section {
+  background: var(--bg-card);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 12px;
+  margin-bottom: 12px;
+}
+.panel-section h3 {
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 8px;
+  color: var(--text);
+}
+
+/* ── Toggle Button ── */
+.toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--bg);
+  cursor: pointer;
+  font-size: 12px;
+  color: var(--text-secondary);
+  transition: all 0.2s;
+  flex-shrink: 0;
+}
+.toggle-btn:hover { background: var(--primary-light); border-color: var(--primary); }
+
+/* ── Form ── */
+.form-row { margin-bottom: 10px; }
+.form-row label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 4px; color: var(--text); }
+
+.wide {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  font-size: 14px;
+  outline: none;
+  box-sizing: border-box;
+}
+.wide:focus { border-color: var(--primary); box-shadow: 0 0 0 2px var(--primary-light); }
+textarea.wide { resize: vertical; min-height: 100px; font-family: inherit; line-height: 1.6; }
+
+/* ── Buttons ── */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 16px;
+  border: none;
+  border-radius: var(--radius);
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 0.2s;
+  font-weight: 500;
+}
+.btn-primary { background: var(--primary); color: white; }
+.btn-primary:hover { background: #900000; }
+.btn-primary:disabled { background: #c08080; cursor: not-allowed; }
+.btn-secondary { background: var(--bg); color: var(--text); border: 1px solid var(--border); }
+.btn-secondary:hover { background: #e8e8e8; }
+.btn-block { width: 100%; }
+
+/* ── Results ── */
+.result-box {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: var(--radius);
+  font-size: 13px;
+}
+.result-success { background: #e8f5e8; color: #006600; border: 1px solid #b0d8b0; }
+.result-warning { background: #fff3e0; color: #884400; border: 1px solid #ffd699; }
+.result-error { background: #ffe8e8; color: #880000; border: 1px solid #ffb0b0; }
+
+.check-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 6px 0;
+  border-bottom: 1px solid #eee;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.check-item:last-child { border-bottom: none; }
+.check-pass { color: var(--success); }
+.check-fail { color: var(--error); }
+.check-warn { color: var(--warning); }
