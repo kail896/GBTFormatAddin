@@ -41,17 +41,17 @@
     <div class="panel-section">
       <h3>📌 版头 <button class="toggle-btn" @click="sections.header = !sections.header">{{ sections.header ? '−' : '+' }}</button></h3>
       <div v-show="sections.header">
-        <div class="form-row">
+        <div class="form-row optional">
           <label>发文机关标志</label>
-          <input v-model="formData.issuingAuthority" placeholder="例如：国务院" class="wide" />
+          <input v-model="formData.issuingAuthority" placeholder="选填：例如 国务院" class="wide" />
         </div>
-        <div class="form-row" v-if="formData.format !== 'order'">
+        <div class="form-row optional" v-if="formData.format !== 'order'">
           <label>发文字号</label>
-          <input v-model="formData.documentNumber" placeholder="例如：国发〔2024〕15号" class="wide" />
+          <input v-model="formData.documentNumber" placeholder="选填：例如 国发〔2024〕15号" class="wide" />
         </div>
-        <div class="form-row" v-else>
+        <div class="form-row optional" v-else>
           <label>令号</label>
-          <input v-model="formData.documentNumber" placeholder="例如：第 1 号" class="wide" />
+          <input v-model="formData.documentNumber" placeholder="选填：例如 第 1 号" class="wide" />
         </div>
         <div class="form-row optional">
           <label>份号</label>
@@ -253,7 +253,6 @@ const stats = ref<{ paragraphs: number; size: string } | null>(null)
 const showFooter = computed(() => formData.format === 'standard' || formData.format === 'letter')
 
 const canGenerate = computed(() =>
-  formData.issuingAuthority.trim() && formData.documentNumber.trim() &&
   formData.title.trim() && formData.bodyText.trim()
 )
 

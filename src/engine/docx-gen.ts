@@ -289,8 +289,8 @@ function buildStandardHeader(data: DocumentData): Paragraph[] {
   if (data.urgency) r.push(p(data.urgency, ELEMENT_FONTS.urgency))
 
   // 发文机关标志 — joint or single
-  const authSize = 48
   if (data.isJointDocument && data.jointOrgNames && data.jointOrgNames.length > 0) {
+    const authSize = 48
     for (const org of data.jointOrgNames) {
       r.push(new Paragraph({
         alignment: AlignmentType.CENTER,
@@ -303,50 +303,32 @@ function buildStandardHeader(data: DocumentData): Paragraph[] {
       spacing: { before: 0, after: 100 },
       children: [new TextRun({ text: '文件', font: { eastAsia: '方正小标宋简体', ascii: 'Times New Roman' }, size: ptToHalfPt(authSize), color: 'FF0000' })],
     }))
-  } else {
+  } else if (data.issuingAuthority) {
     r.push(new Paragraph({
       alignment: AlignmentType.CENTER, spacing: { before: 0, after: 100 },
-      children: [new TextRun({ text: data.issuingAuthority, font: { eastAsia: '方正小标宋简体', ascii: 'Times New Roman' }, size: ptToHalfPt(authSize), color: 'FF0000' })],
+      children: [new TextRun({ text: data.issuingAuthority, font: { eastAsia: '方正小标宋简体', ascii: 'Times New Roman' }, size: ptToHalfPt(48), color: 'FF0000' })],
     }))
   }
 
   // 发文字号 + 签发人（上行文: 发文字号居左, 签发人居右, 同一行）
-  // §7.2.5: 上行文的发文字号居左空一字编排，与最后一个签发人姓名处在同一行
-  // §7.2.6: 签发人居右空一字编排在发文机关标志下空二行位置
-  if (data.signerName) {
-    // Use tab stops to align: left for 发文字号, right for 签发人
-    const pageRight = mmToTwip(MARGIN.RIGHT_MM)
+  const hasDocNum = !!data.documentNumber
+  const hasSigner = !!data.signerName
+
+  if (hasSigner) {
     r.push(new Paragraph({
       alignment: AlignmentType.LEFT,
       tabStops: [{
-        type: 2 as any, // RIGHT tab
-        position: mmToTwip(PAGE.A4_WIDTH_MM) - mmToTwip(MARGIN.LEFT_MM) - mmToTwip(MARGIN.RIGHT_MM) - mmToTwip(8), // ~1 character from right
+        type: 2 as any,
+        position: mmToTwip(PAGE.A4_WIDTH_MM) - mmToTwip(MARGIN.LEFT_MM) - mmToTwip(MARGIN.RIGHT_MM) - mmToTwip(8),
       }],
       spacing: { before: 100, after: mmToTwip(STRUCTURE.RED_LINE_GAP_MM) },
       children: [
-        new TextRun({
-          text: data.documentNumber,
-          font: { eastAsia: '仿宋', ascii: 'Times New Roman' },
-          size: ptToHalfPt(16),
-        }),
-        // Tab to right-aligned position
-        new TextRun({ text: '\t', font: { eastAsia: '仿宋', ascii: 'Times New Roman' }, size: ptToHalfPt(16) }),
-        // "签发人：" 用3号仿宋（§7.2.6）
-        new TextRun({
-          text: '签发人：',
-          font: { eastAsia: '仿宋', ascii: 'Times New Roman' },
-          size: ptToHalfPt(16),
-        }),
-        // 签发人姓名用3号楷体（§7.2.6）
-        new TextRun({
-          text: data.signerName,
-          font: { eastAsia: '楷体', ascii: 'Times New Roman' },
-          size: ptToHalfPt(16),
-        }),
+        new TextRun({ text: data.documentNumber, font: { eastAsia: '仿宋', ascii: 'Times New Roman' }, size: ptToHalfPt(16) }),
+        new TextRun({ text: '\t签发人：', font: { eastAsia: '仿宋', ascii: 'Times New Roman' }, size: ptToHalfPt(16) }),
+        new TextRun({ text: data.signerName, font: { eastAsia: '楷体', ascii: 'Times New Roman' }, size: ptToHalfPt(16) }),
       ],
     }))
-  } else {
-    // 下行文: 发文字号居中
+  } else if (hasDocNum) {
     r.push(new Paragraph({
       alignment: AlignmentType.CENTER,
       spacing: { before: 100, after: mmToTwip(STRUCTURE.RED_LINE_GAP_MM) },
@@ -354,12 +336,13 @@ function buildStandardHeader(data: DocumentData): Paragraph[] {
     }))
   }
 
-  // Red separator line — §7.2.7: 发文字号之下4mm处
-  r.push(new Paragraph({
-    spacing: { before: 0, after: 200 },
-    border: { bottom: { style: BorderStyle.SINGLE, size: 8, color: 'FF0000', space: 1 } },
-    children: [new TextRun({ text: '', size: 1 })],
-  }))
+  if (hasDocNum || hasSigner) {
+    r.push(new Paragraph({
+      spacing: { before: 0, after: 200 },
+      border: { bottom: { style: BorderStyle.SINGLE, size: 8, color: 'FF0000', space: 1 } },
+      children: [new TextRun({ text: '', size: 1 })],
+    }))
+  }
 
   return r
 }
@@ -421,9 +404,8 @@ function buildLetterFormat(data: DocumentData): Paragraph[] {
 
   r.push(new Paragraph({ ...lineStyle, spacing: { before: 0, after: 200 }, children: [new TextRun({ text: '', size: 1 })], }))
 
-  r.push(new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: data.issuingAuthority, font: { eastAsia: '方正小标宋简体', ascii: 'Times New Roman' }, size: ptToHalfPt(48), color: 'FF0000' })] }))
-
-  r.push(new Paragraph({ alignment: AlignmentType.RIGHT, children: [new TextRun(tr(data.documentNumber, { ...ELEMENT_FONTS.documentNumber, align: 2 }))] }))
+  if (data.issuingAuthority) r.push(new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: data.issuingAuthority, font: { eastAsia: '方正小标宋简体', ascii: 'Times New Roman' }, size: ptToHalfPt(48), color: 'FF0000' })] }))
+  if (data.documentNumber) r.push(new Paragraph({ alignment: AlignmentType.RIGHT, children: [new TextRun(tr(data.documentNumber, { ...ELEMENT_FONTS.documentNumber, align: 2 }))] }))
 
   r.push(new Paragraph({ ...lineStyle, spacing: { before: 200, after: 280 }, children: [new TextRun({ text: '', size: 1 })], }))
 
@@ -440,8 +422,8 @@ function buildLetterFormat(data: DocumentData): Paragraph[] {
 
 function buildOrderFormat(data: DocumentData): Paragraph[] {
   const r: Paragraph[] = []
-  r.push(new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: data.issuingAuthority, font: { eastAsia: '方正小标宋简体', ascii: 'Times New Roman' }, size: ptToHalfPt(48), color: 'FF0000' })] }))
-  r.push(new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 280, after: 280 }, children: [new TextRun({ text: data.documentNumber, font: { eastAsia: '仿宋', ascii: 'Times New Roman' }, size: ptToHalfPt(22) })] }))
+  if (data.issuingAuthority) r.push(new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: data.issuingAuthority, font: { eastAsia: '方正小标宋简体', ascii: 'Times New Roman' }, size: ptToHalfPt(48), color: 'FF0000' })] }))
+  if (data.documentNumber) r.push(new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 280, after: 280 }, children: [new TextRun({ text: data.documentNumber, font: { eastAsia: '仿宋', ascii: 'Times New Roman' }, size: ptToHalfPt(22) })] }))
   // Body
   r.push(new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 280, after: 280 }, children: [new TextRun({ text: data.title, font: { eastAsia: '方正小标宋简体', ascii: 'Times New Roman' }, size: ptToHalfPt(22) })] }))
   r.push(...bodyParagraphs(data.bodyText))
@@ -452,7 +434,7 @@ function buildOrderFormat(data: DocumentData): Paragraph[] {
 
 function buildMinutesFormat(data: DocumentData): Paragraph[] {
   const r: Paragraph[] = []
-  r.push(new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: data.issuingAuthority, font: { eastAsia: '方正小标宋简体', ascii: 'Times New Roman' }, size: ptToHalfPt(48), color: 'FF0000' })] }))
+  if (data.issuingAuthority) r.push(new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: data.issuingAuthority, font: { eastAsia: '方正小标宋简体', ascii: 'Times New Roman' }, size: ptToHalfPt(48), color: 'FF0000' })] }))
   r.push(new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 280, after: 280 }, children: [new TextRun({ text: data.title, font: { eastAsia: '方正小标宋简体', ascii: 'Times New Roman' }, size: ptToHalfPt(22) })] }))
   r.push(...bodyParagraphs(data.bodyText))
   return r
