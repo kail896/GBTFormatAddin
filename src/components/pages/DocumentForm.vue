@@ -264,6 +264,9 @@
         <span v-if="generating">⏳ 生成中...</span>
         <span v-else>📥 生成公文 (.docx)</span>
       </button>
+      <p v-if="missingFields.length" class="hint" style="margin-top:6px;text-align:center;color:var(--error);">
+        还差：{{ missingFields.join('、') }} · 请在「写内容」那一步填写（其他都是选填）
+      </p>
       <button class="btn btn-secondary btn-block" style="margin-top:8px;" @click="clearAll">🗑 清空表单</button>
       <p class="hint" style="margin-top:8px;text-align:center;">填写内容会自动保存在本机浏览器，刷新页面不会丢失（印章图片除外）。</p>
       <div v-if="successMsg" class="result-box result-success" style="margin-top:8px;">
@@ -484,8 +487,15 @@ watch(
 const showFooter = computed(() => formData.format === 'standard' || formData.format === 'letter')
 
 const canGenerate = computed(() =>
-  formData.title.trim() && formData.bodyText.trim()
+  Boolean(formData.title.trim() && formData.bodyText.trim())
 )
+
+const missingFields = computed(() => {
+  const missing: string[] = []
+  if (!formData.title.trim()) missing.push('公文标题')
+  if (!formData.bodyText.trim()) missing.push('正文')
+  return missing
+})
 
 // ── Methods ──
 
