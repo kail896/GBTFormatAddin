@@ -4,7 +4,7 @@ import { resolve } from 'path'
 
 export default defineConfig({
   // 如果 repo 名不是 username.github.io，改成 "/你的仓库名/"
-  base: '/GBTFormatAddin/',
+  base: './',
   plugins: [vue()],
   resolve: {
     alias: {

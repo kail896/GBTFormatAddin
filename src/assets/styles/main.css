@@ -1,6 +1,6 @@
 /* GB/T 9704 Format Helper — Main Styles */
 
-:root {
+#app-root {
   --primary: #c00000;
   --primary-light: #e8c0c0;
   --bg: #f5f5f5;
@@ -17,7 +17,7 @@
 
 * { margin: 0; padding: 0; box-sizing: border-box; }
 
-body {
+#app-root {
   font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
   font-size: 14px;
   color: var(--text);
