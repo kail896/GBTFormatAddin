@@ -2,8 +2,21 @@
   <div class="panel">
     <h2>📝 填写公文内容</h2>
 
+    <!-- ========== 分步向导 ========== -->
+    <div class="wizard">
+      <div class="wizard-steps">
+        <button v-for="(s, i) in steps" :key="s.key"
+          :class="['wizard-step', { active: step === i + 1, done: step > i + 1 }]"
+          @click="step = i + 1">
+          <span class="wizard-num">{{ i + 1 }}</span>
+          <span class="wizard-label">{{ s.label }}</span>
+        </button>
+      </div>
+      <p class="wizard-tip">{{ steps[step - 1].tip }}</p>
+    </div>
+
     <!-- ========== 模板预设 ========== -->
-    <div class="panel-section">
+    <div class="panel-section" v-show="step === 1">
       <h3>📋 快速模板</h3>
       <div class="preset-grid">
         <button v-for="p in presets" :key="p.name" class="preset-btn"
@@ -15,7 +28,7 @@
     </div>
 
     <!-- ========== 公文格式 ========== -->
-    <div class="panel-section">
+    <div class="panel-section" v-show="step === 1">
       <h3>公文格式 <span class="hint" style="font-weight:400;">选择公文类型</span></h3>
       <div class="fmt-tabs">
         <button v-for="f in formats" :key="f.key"
@@ -38,15 +51,15 @@
     </div>
 
     <!-- ========== 版头 ========== -->
-    <div class="panel-section">
+    <div class="panel-section" v-show="step === 3">
       <h3>📌 版头 <button class="toggle-btn" @click="sections.header = !sections.header">{{ sections.header ? '−' : '+' }}</button></h3>
       <div v-show="sections.header">
         <div class="form-row optional">
-          <label>发文机关标志</label>
+          <label>红头名称 <span class="hint">就是公文顶部那个机关名称</span></label>
           <input v-model="formData.issuingAuthority" placeholder="选填：例如 国务院" class="wide" />
         </div>
         <div class="form-row optional" v-if="formData.format !== 'order'">
-          <label>发文字号</label>
+          <label>发文字号 <span class="hint">如 国发〔2024〕15号</span></label>
           <input v-model="formData.documentNumber" placeholder="选填：例如 国发〔2024〕15号" class="wide" />
         </div>
         <div class="form-row optional" v-else>
@@ -54,11 +67,11 @@
           <input v-model="formData.documentNumber" placeholder="选填：例如 第 1 号" class="wide" />
         </div>
         <div class="form-row optional">
-          <label>份号</label>
+          <label>份号 <span class="hint">同一批文件的编号，如 000001</span></label>
           <input v-model="formData.serialNumber" placeholder="可选：000001" class="wide" />
         </div>
         <div class="form-row optional">
-          <label>密级和保密期限</label>
+          <label>保密等级 <span class="hint">绝密 / 机密 / 秘密，不涉密就不填</span></label>
           <input v-model="formData.securityLevel" placeholder="可选：绝密·永久" class="wide" />
         </div>
         <div class="form-row optional">
@@ -66,14 +79,14 @@
           <input v-model="formData.urgency" placeholder="可选：特急" class="wide" />
         </div>
         <div class="form-row optional">
-          <label>签发人姓名</label>
+          <label>签发人 <span class="hint">向上级报送时才需要</span></label>
           <input v-model="formData.signerName" placeholder="可选（上行文）" class="wide" />
         </div>
       </div>
     </div>
 
     <!-- ========== 联合行文 ========== -->
-    <div class="panel-section">
+    <div class="panel-section" v-show="step === 3">
       <h3>🤝 联合行文 <button class="toggle-btn" @click="sections.joint = !sections.joint">{{ sections.joint ? '−' : '+' }}</button></h3>
       <div v-show="sections.joint">
         <label class="checkbox-label">
@@ -91,7 +104,7 @@
     </div>
 
     <!-- ========== 主体 ========== -->
-    <div class="panel-section">
+    <div class="panel-section" v-show="step === 2">
       <h3>📄 主体 <button class="toggle-btn" @click="sections.body = !sections.body">{{ sections.body ? '−' : '+' }}</button></h3>
       <div v-show="sections.body">
         <div class="form-row">
@@ -99,7 +112,7 @@
           <input v-model="formData.title" placeholder="公文的标题" class="wide" />
         </div>
         <div class="form-row optional">
-          <label>主送机关</label>
+          <label>收文单位 <span class="hint">这份公文发给谁</span></label>
           <input v-model="formData.mainRecipients" placeholder="可选" class="wide" />
         </div>
         <div class="form-row">
@@ -124,15 +137,15 @@
     </div>
 
     <!-- ========== 署名和日期 ========== -->
-    <div class="panel-section">
+    <div class="panel-section" v-show="step === 3">
       <h3>✍️ 署名和日期 <button class="toggle-btn" @click="sections.signing = !sections.signing">{{ sections.signing ? '−' : '+' }}</button></h3>
       <div v-show="sections.signing">
         <div class="form-row optional">
-          <label>发文机关署名</label>
+          <label>落款单位 <span class="hint">盖章、负责的单位</span></label>
           <input v-model="formData.issuingOrg" placeholder="可选" class="wide" />
         </div>
         <div class="form-row optional">
-          <label>成文日期 <button class="btn-sm btn-inline" @click="setToday('date')">填入今天</button></label>
+          <label>成文日期 <span class="hint">文件签发的那天</span> <button class="btn-sm btn-inline" @click="setToday('date')">填入今天</button></label>
           <input v-model="formData.date" placeholder="可选：2024年1月1日" class="wide" />
         </div>
         <div class="form-row optional">
@@ -143,7 +156,7 @@
     </div>
 
     <!-- ========== 附件 ========== -->
-    <div class="panel-section">
+    <div class="panel-section" v-show="step === 4">
       <h3>📎 附件 <button class="toggle-btn" @click="sections.attachment = !sections.attachment">{{ sections.attachment ? '−' : '+' }}</button></h3>
       <div v-show="sections.attachment">
         <div class="form-row optional">
@@ -162,7 +175,7 @@
     </div>
 
     <!-- ========== 印章 ========== -->
-    <div class="panel-section">
+    <div class="panel-section" v-show="step === 4">
       <h3>🖨️ 印章 <button class="toggle-btn" @click="sections.seal = !sections.seal">{{ sections.seal ? '−' : '+' }}</button></h3>
       <div v-show="sections.seal">
         <p class="hint" style="margin-bottom:8px;">上传印章图片（PNG 格式，建议透明背景）</p>
@@ -179,7 +192,7 @@
     </div>
 
     <!-- ========== 版记 ========== -->
-    <div class="panel-section" v-if="showFooter">
+    <div class="panel-section" v-if="showFooter" v-show="step === 4">
       <h3>📎 版记 <button class="toggle-btn" @click="sections.footer = !sections.footer">{{ sections.footer ? '−' : '+' }}</button></h3>
       <div v-show="sections.footer">
         <div class="form-row optional">
@@ -197,8 +210,16 @@
       </div>
     </div>
 
+    <!-- ========== 步骤导航 ========== -->
+    <div class="step-nav">
+      <button v-if="step > 1" class="btn btn-secondary" @click="step--">← 上一步</button>
+      <button v-if="step < 4" class="btn btn-primary step-next" @click="step++">
+        下一步：{{ steps[step].label }} →
+      </button>
+    </div>
+
     <!-- ========== Actions ========== -->
-    <div class="actions">
+    <div class="actions" v-show="step === 4">
       <div v-if="errorMsg" class="result-box result-error">{{ errorMsg }}</div>
       <button class="btn btn-primary btn-block btn-large" :disabled="generating || !canGenerate" @click="generate">
         <span v-if="generating">⏳ 生成中...</span>
@@ -232,6 +253,14 @@ const formats = [
 
 const presets = TEMPLATE_PRESETS
 
+const steps = [
+  { key: 'type', label: '选文种', tip: '先挑一个最接近的文种，不用纠结术语；后面都能改。' },
+  { key: 'content', label: '写内容', tip: '只需要填标题和正文。正文每段一行，写作助手可以帮你搭骨架。' },
+  { key: 'head', label: '补充信息', tip: '这些都是选填的。普通通知、请示不填也能生成规范文档。' },
+  { key: 'extra', label: '高级选项', tip: '附件、印章、抄送等按需填写；不需要就直接点生成。' },
+]
+
+const step = ref(1)
 const activePreset = ref('')
 
 const formData = reactive<DocumentData>({
@@ -433,6 +462,7 @@ function applyPreset(p: TemplatePreset) {
   if (p.defaults.title === '会议纪要' && p.format === 'minutes') {
     formData.issuingAuthority = '×××会议'
   }
+  step.value = 2
 }
 
 function addJointOrg() { jointOrgs.value.push('') }
@@ -534,6 +564,21 @@ textarea.mono { font-family: "PingFang SC", "Microsoft YaHei", sans-serif; line-
 
 .checkbox-label { display: flex; align-items: center; gap: 6px; font-size: 13px; cursor: pointer; }
 .hint { font-size: 12px; color: var(--text-secondary); font-weight: 400; }
+
+.wizard { margin-bottom: 16px; padding: 12px; border-radius: 8px; background: var(--bg); }
+.wizard-steps { display: flex; gap: 6px; flex-wrap: wrap; }
+.wizard-step {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 6px 12px; border: 1px solid var(--border); border-radius: 999px;
+  background: var(--bg-card); color: var(--text-secondary); font-size: 13px; cursor: pointer;
+}
+.wizard-step.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+.wizard-step.done { border-color: var(--primary); color: var(--primary); }
+.wizard-num { display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; border-radius: 50%; background: var(--border); color: var(--text); font-size: 11px; }
+.wizard-step.active .wizard-num { background: rgba(255,255,255,.25); color: #fff; }
+.wizard-tip { margin: 10px 0 0; font-size: 12px; color: var(--text-secondary); line-height: 1.6; }
+.step-nav { display: flex; justify-content: space-between; gap: 8px; margin: 16px 0 8px; }
+.step-next { margin-left: auto; }
 
 .writing-helper { margin-top: 8px; padding: 10px; border: 1px dashed var(--border); border-radius: 6px; background: var(--bg); }
 .skeleton-btns { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
