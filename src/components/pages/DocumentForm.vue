@@ -107,6 +107,19 @@
           <textarea v-model="formData.bodyText" rows="12" class="wide mono"
             placeholder="正文内容，按回车分段。&#10;&#10;一、一级标题（自动识别为黑体）&#10;（一）二级标题（自动识别为楷体）&#10;1. 三级标题（自动识别为仿宋加粗）&#10;正文段落自动首行缩进2字..."></textarea>
         </div>
+
+        <div class="writing-helper">
+          <div class="hint">写作助手 · 一键插入常用结构骨架</div>
+          <div class="skeleton-btns">
+            <button v-for="s in skeletons" :key="s.label" class="btn-sm btn-skeleton" @click="insertSkeleton(s.text)">
+              {{ s.label }}
+            </button>
+          </div>
+          <div v-if="headingLines.length" class="heading-preview">
+            <span class="hint">识别到的标题层级：</span>
+            <span v-for="(h, i) in headingLines" :key="i" class="heading-chip">{{ h.level }} · {{ h.text }}</span>
+          </div>
+        </div>
       </div>
     </div>
 
@@ -119,7 +132,7 @@
           <input v-model="formData.issuingOrg" placeholder="可选" class="wide" />
         </div>
         <div class="form-row optional">
-          <label>成文日期</label>
+          <label>成文日期 <button class="btn-sm btn-inline" @click="setToday('date')">填入今天</button></label>
           <input v-model="formData.date" placeholder="可选：2024年1月1日" class="wide" />
         </div>
         <div class="form-row optional">
@@ -178,7 +191,7 @@
           <input v-model="formData.publishingOrg" placeholder="可选" class="wide" />
         </div>
         <div class="form-row optional">
-          <label>印发日期</label>
+          <label>印发日期 <button class="btn-sm btn-inline" @click="setToday('publishDate')">填入今天</button></label>
           <input v-model="formData.publishDate" placeholder="可选" class="wide" />
         </div>
       </div>
@@ -191,6 +204,8 @@
         <span v-if="generating">⏳ 生成中...</span>
         <span v-else>📥 生成公文 (.docx)</span>
       </button>
+      <button class="btn btn-secondary btn-block" style="margin-top:8px;" @click="clearAll">🗑 清空表单</button>
+      <p class="hint" style="margin-top:8px;text-align:center;">填写内容会自动保存在本机浏览器，刷新页面不会丢失（印章图片除外）。</p>
       <div v-if="successMsg" class="result-box result-success" style="margin-top:8px;">
         {{ successMsg }}
         <span v-if="stats" style="display:block;margin-top:4px;font-size:12px;color:#666;">
@@ -202,7 +217,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, reactive } from 'vue'
+import { ref, computed, reactive, watch, onMounted } from 'vue'
 import { generateDocument, downloadDocx, downloadTemplate, TEMPLATE_PRESETS } from '../../engine/docx-gen'
 import type { DocumentData, DocumentFormat, TemplatePreset } from '../../engine/docx-gen'
 
@@ -249,6 +264,124 @@ const generating = ref(false)
 const errorMsg = ref('')
 const successMsg = ref('')
 const stats = ref<{ paragraphs: number; size: string } | null>(null)
+
+// 写作骨架：常用文种的正文结构，一键插入后可继续修改
+const skeletons = [
+  {
+    label: '通知',
+    text: '一、总体要求\n（一）指导思想\n（二）工作目标\n二、主要任务\n（一）重点任务一\n（二）重点任务二\n三、工作要求\n（一）加强组织领导\n（二）强化督促落实',
+  },
+  {
+    label: '请示',
+    text: '一、基本情况\n二、需要请示的事项\n（一）事项一\n（二）事项二\n三、相关建议\n妥否，请批示。',
+  },
+  {
+    label: '报告',
+    text: '一、工作开展情况\n二、存在的主要问题\n三、下一步工作打算\n（一）强化责任落实\n（二）完善工作机制\n特此报告。',
+  },
+  {
+    label: '函',
+    text: '一、商洽事项的背景\n二、需要商洽的具体事项\n三、相关说明与建议\n专此函达，请予研究答复。',
+  },
+]
+
+const headingLines = computed(() => {
+  const rules: Array<[RegExp, string]> = [
+    [/^[一二三四五六七八九十]+、/, '一级'],
+    [/^（[一二三四五六七八九十]+）/, '二级'],
+    [/^\d+[.．、]/, '三级'],
+    [/^（\d+）/, '四级'],
+  ]
+  return formData.bodyText
+    .split('\n')
+    .map(line => line.trim())
+    .filter(Boolean)
+    .flatMap(text => {
+      const hit = rules.find(([re]) => re.test(text))
+      return hit ? [{ level: hit[1], text: text.slice(0, 28) }] : []
+    })
+})
+
+function insertSkeleton(text: string) {
+  formData.bodyText = formData.bodyText.trim()
+    ? `${formData.bodyText.replace(/\s+$/, '')}\n${text}`
+    : text
+}
+
+function todayText() {
+  const d = new Date()
+  return `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日`
+}
+
+function setToday(field: 'date' | 'publishDate') {
+  formData[field] = todayText()
+}
+
+function clearAll() {
+  Object.assign(formData, {
+    format: 'standard',
+    issuingAuthority: '',
+    documentNumber: '',
+    serialNumber: '',
+    securityLevel: '',
+    urgency: '',
+    signerName: '',
+    title: '',
+    mainRecipients: '',
+    bodyText: '',
+    attachmentDesc: '',
+    attachmentNames: [],
+    issuingOrg: '',
+    date: '',
+    notes: '',
+    ccList: '',
+    publishingOrg: '',
+    publishDate: '',
+    isJointDocument: false,
+    jointOrgNames: [],
+    sealImageData: undefined,
+  } as Partial<DocumentData>)
+  jointOrgs.value = ['']
+  attachNames.value = []
+  sealPreview.value = ''
+  sealData.value = null
+  activePreset.value = ''
+  errorMsg.value = ''
+  successMsg.value = ''
+  stats.value = null
+}
+
+// 自动保存 / 恢复填写内容（印章图片不保存）
+const STORAGE_KEY = 'gbt-format-addin-form'
+onMounted(() => {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY)
+    if (!raw) return
+    const saved = JSON.parse(raw)
+    Object.assign(formData, saved.formData || {})
+    if (Array.isArray(saved.jointOrgs) && saved.jointOrgs.length) jointOrgs.value = saved.jointOrgs
+    if (Array.isArray(saved.attachNames)) attachNames.value = saved.attachNames
+    if (typeof saved.sealWidth === 'number') sealWidth.value = saved.sealWidth
+  } catch (e) {
+    console.warn('恢复表单失败，已忽略', e)
+  }
+})
+watch(
+  [formData, jointOrgs, attachNames, sealWidth],
+  () => {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        formData: { ...formData, sealImageData: undefined },
+        jointOrgs: jointOrgs.value,
+        attachNames: attachNames.value,
+        sealWidth: sealWidth.value,
+      }))
+    } catch (e) {
+      console.warn('保存表单失败', e)
+    }
+  },
+  { deep: true }
+)
 
 const showFooter = computed(() => formData.format === 'standard' || formData.format === 'letter')
 
@@ -401,6 +534,14 @@ textarea.mono { font-family: "PingFang SC", "Microsoft YaHei", sans-serif; line-
 
 .checkbox-label { display: flex; align-items: center; gap: 6px; font-size: 13px; cursor: pointer; }
 .hint { font-size: 12px; color: var(--text-secondary); font-weight: 400; }
+
+.writing-helper { margin-top: 8px; padding: 10px; border: 1px dashed var(--border); border-radius: 6px; background: var(--bg); }
+.skeleton-btns { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.btn-skeleton { background: var(--bg); border: 1px solid var(--primary); color: var(--primary); border-radius: 4px; padding: 4px 10px; font-size: 12px; cursor: pointer; }
+.btn-skeleton:hover { background: var(--primary); color: white; }
+.btn-inline { border: none; background: transparent; color: var(--primary); font-size: 12px; cursor: pointer; }
+.heading-preview { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin-top: 8px; }
+.heading-chip { padding: 2px 7px; border-radius: 10px; background: var(--primary-light); color: var(--primary); font-size: 11px; }
 
 .actions { margin-top: 16px; }
 .btn-large { padding: 12px 24px; font-size: 16px; }
