@@ -2,6 +2,8 @@
   <div class="panel" @focusin="focusField = ($event.target as HTMLElement).dataset.field || focusField">
     <h2>📝 填写公文内容</h2>
 
+    <div class="gongwen-layout">
+    <div class="preview-column">
     <!-- ========== 填写位置预览 ========== -->
     <div class="preview-map" :class="{ collapsed: !previewOpen }">
       <div class="preview-map-title">
@@ -36,7 +38,9 @@
         </div>
       </div>
     </div>
+    </div>
 
+    <div class="form-column">
     <!-- ========== 分步向导 ========== -->
     <div class="wizard">
       <div class="wizard-steps">
@@ -268,6 +272,8 @@
           共 {{ stats.paragraphs }} 段 · 文件大小 {{ stats.size }}
         </span>
       </div>
+    </div>
+    </div>
     </div>
   </div>
 </template>
@@ -629,10 +635,13 @@ textarea.mono { font-family: "PingFang SC", "Microsoft YaHei", sans-serif; line-
 .hint { font-size: 12px; color: var(--text-secondary); font-weight: 400; }
 
 /* 填写位置预览：模拟一张公文纸，字段高亮 */
+.gongwen-layout { display: grid; grid-template-columns: 1fr; gap: 16px; }
+@media (min-width: 1180px) {
+  .gongwen-layout { grid-template-columns: 380px minmax(0, 1fr); align-items: start; }
+  .preview-column { position: sticky; top: 12px; max-height: calc(100vh - 32px); overflow: auto; }
+}
 .preview-map {
-  position: sticky; top: 12px; z-index: 8;
-  max-height: 62vh; overflow: auto;
-  margin-bottom: 14px; padding: 12px; border: 1px solid var(--border);
+  margin-bottom: 0; padding: 12px; border: 1px solid var(--border);
   border-radius: 8px; background: var(--bg-card);
   box-shadow: 0 6px 20px rgba(0,0,0,.12);
 }
