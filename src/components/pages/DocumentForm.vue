@@ -3,9 +3,13 @@
     <h2>📝 填写公文内容</h2>
 
     <!-- ========== 填写位置预览 ========== -->
-    <div class="preview-map">
-      <div class="preview-map-title">📍 填写位置预览 <span class="hint">字体已按最终生成的公文设置（仿宋 / 黑体 / 楷体 / 小标宋）；点输入框可高亮对应位置</span></div>
-      <div class="paper">
+    <div class="preview-map" :class="{ collapsed: !previewOpen }">
+      <div class="preview-map-title">
+        <button class="preview-toggle" @click="previewOpen = !previewOpen">{{ previewOpen ? '− 收起预览' : '+ 展开预览' }}</button>
+        📍 填写位置预览 <span class="hint">字体已按最终生成的公文设置；填写时对应位置会高亮</span>
+        <span v-if="focusField" class="focus-status">✍️ 正在填写：{{ fieldLabel(focusField) }}</span>
+      </div>
+      <div class="paper" v-show="previewOpen">
         <div class="paper-meta">
           <span :class="{ hot: focusField === 'serialNumber' }">份号 {{ show('serialNumber', '000001') }}</span>
           <span :class="{ hot: focusField === 'securityLevel' }">{{ show('securityLevel', '密级') }}</span>
@@ -293,6 +297,15 @@ const steps = [
 
 const step = ref(1)
 const focusField = ref('')
+const previewOpen = ref(true)
+
+const fieldLabel = (field: string) => ({
+  serialNumber: '份号', securityLevel: '保密等级', urgency: '紧急程度',
+  issuingAuthority: '红头名称', documentNumber: '发文字号', signerName: '签发人',
+  title: '公文标题', mainRecipients: '收文单位', bodyText: '正文',
+  attachmentDesc: '附件说明', issuingOrg: '落款单位', date: '成文日期',
+  notes: '附注', ccList: '抄送单位', publishingOrg: '印发机关', publishDate: '印发日期',
+} as Record<string, string>)[field] || field
 
 const show = (field: string, placeholder: string) => {
   const v = (formData as any)[field]
@@ -616,8 +629,23 @@ textarea.mono { font-family: "PingFang SC", "Microsoft YaHei", sans-serif; line-
 .hint { font-size: 12px; color: var(--text-secondary); font-weight: 400; }
 
 /* 填写位置预览：模拟一张公文纸，字段高亮 */
-.preview-map { margin-bottom: 14px; padding: 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg-card); }
-.preview-map-title { font-size: 13px; font-weight: 600; margin-bottom: 8px; }
+.preview-map {
+  position: sticky; top: 12px; z-index: 8;
+  max-height: 62vh; overflow: auto;
+  margin-bottom: 14px; padding: 12px; border: 1px solid var(--border);
+  border-radius: 8px; background: var(--bg-card);
+  box-shadow: 0 6px 20px rgba(0,0,0,.12);
+}
+.preview-map.collapsed { max-height: none; overflow: visible; }
+.preview-map-title { font-size: 13px; font-weight: 600; margin-bottom: 8px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.preview-toggle {
+  border: 1px solid var(--border); background: var(--bg); color: var(--text-secondary);
+  border-radius: 999px; padding: 2px 9px; font-size: 11px; cursor: pointer;
+}
+.focus-status {
+  margin-left: auto; padding: 2px 9px; border-radius: 999px;
+  background: var(--primary-light); color: var(--primary); font-size: 11px; font-weight: 600;
+}
 .paper {
   --f-fs: "FangSong", "仿宋", "STFangsong", serif;
   --f-ht: "SimHei", "黑体", "Heiti SC", sans-serif;
