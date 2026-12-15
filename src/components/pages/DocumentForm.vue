@@ -683,7 +683,7 @@ textarea.mono { font-family: "PingFang SC", "Microsoft YaHei", sans-serif; line-
 .paper-footerline { border-top: 1px solid #999; margin-top: 12px; }
 .paper-footer { font-size: 11px; color: #555; margin-top: 3px; font-family: var(--f-fs); }
 .paper span { display: inline; border-radius: 3px; padding: 1px 3px; transition: background .2s, outline .2s; }
-.paper span.hot { background: #ffe08a !important; outline: 2px solid #e4002b; color: #111 !important; }
+.paper .hot { background: #ffe08a !important; outline: 2px solid #e4002b; color: #111 !important; border-radius: 3px; }
 
 .wizard { margin-bottom: 16px; padding: 12px; border-radius: 8px; background: var(--bg); }
 .wizard-steps { display: flex; gap: 6px; flex-wrap: wrap; }
