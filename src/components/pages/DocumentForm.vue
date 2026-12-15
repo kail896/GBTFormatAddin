@@ -4,7 +4,7 @@
 
     <!-- ========== 填写位置预览 ========== -->
     <div class="preview-map">
-      <div class="preview-map-title">📍 填写位置预览 <span class="hint">点下面的输入框，这里会高亮对应位置</span></div>
+      <div class="preview-map-title">📍 填写位置预览 <span class="hint">字体已按最终生成的公文设置（仿宋 / 黑体 / 楷体 / 小标宋）；点输入框可高亮对应位置</span></div>
       <div class="paper">
         <div class="paper-meta">
           <span :class="{ hot: focusField === 'serialNumber' }">份号 {{ show('serialNumber', '000001') }}</span>
@@ -17,8 +17,8 @@
         <div class="paper-title" :class="{ hot: focusField === 'title' }">{{ show('title', '关于×××的通知') }}</div>
         <div class="paper-recipient" :class="{ hot: focusField === 'mainRecipients' }">{{ show('mainRecipients', '主送机关：') }}</div>
         <div class="paper-body" :class="{ hot: focusField === 'bodyText' }">
-          <span v-for="(line, i) in bodyLines" :key="i">{{ line }}</span>
-          <span v-if="!bodyLines.length">正文内容，按回车分段……</span>
+          <span v-for="(line, i) in bodyLines" :key="i" :class="lineClass(line)">{{ line }}</span>
+          <span v-if="!bodyLines.length" class="body-line">正文内容，按回车分段……</span>
         </div>
         <div class="paper-attach" :class="{ hot: focusField === 'attachmentDesc' }">{{ show('attachmentDesc', '附件：×××') }}</div>
         <div class="paper-sign" :class="{ hot: focusField === 'issuingOrg' || focusField === 'date' }">
@@ -302,6 +302,14 @@ const show = (field: string, placeholder: string) => {
 const bodyLines = computed(() =>
   formData.bodyText.split('\n').map(l => l.trim()).filter(Boolean).slice(0, 4)
 )
+
+const lineClass = (text: string) => {
+  if (/^[一二三四五六七八九十]+、/.test(text)) return 'h1'
+  if (/^（[一二三四五六七八九十]+）/.test(text)) return 'h2'
+  if (/^\d+[.．、]/.test(text)) return 'h3'
+  if (/^（\d+）/.test(text)) return 'h4'
+  return 'body-line'
+}
 
 const activePreset = ref('')
 
@@ -611,22 +619,32 @@ textarea.mono { font-family: "PingFang SC", "Microsoft YaHei", sans-serif; line-
 .preview-map { margin-bottom: 14px; padding: 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg-card); }
 .preview-map-title { font-size: 13px; font-weight: 600; margin-bottom: 8px; }
 .paper {
+  --f-fs: "FangSong", "仿宋", "STFangsong", serif;
+  --f-ht: "SimHei", "黑体", "Heiti SC", sans-serif;
+  --f-kt: "KaiTi", "楷体", "STKaiti", serif;
+  --f-xbs: "方正小标宋简体", "FZXiaoBiaoSong-B05S", "STSong", serif;
   background: #fff; color: #111; border: 1px solid #d8d8d8; border-radius: 4px;
-  padding: 14px 18px; font-family: "FangSong", "仿宋", "PingFang SC", serif; font-size: 12px; line-height: 1.7;
+  padding: 14px 18px; font-family: var(--f-fs); font-size: 12px; line-height: 1.8;
 }
-.paper-meta { display: flex; justify-content: space-between; gap: 8px; color: #555; font-size: 10px; }
-.paper-head { text-align: center; color: #c00000; font-size: 19px; font-weight: 800; letter-spacing: 2px; margin-top: 10px; }
+.paper-meta { display: flex; justify-content: space-between; gap: 8px; color: #555; font-size: 11px; font-family: var(--f-fs); }
+.paper-meta span:nth-child(2), .paper-meta span:nth-child(3) { font-family: var(--f-ht); font-size: 12px; }
+.paper-head { text-align: center; color: #c00000; font-family: var(--f-xbs); font-size: 26px; line-height: 1.2; letter-spacing: 2px; margin-top: 10px; }
 .paper-redline { border-top: 2px solid #c00000; margin: 6px 0 4px; }
-.paper-docnum { text-align: center; font-size: 11px; color: #333; }
-.paper-signer { float: right; }
-.paper-title { text-align: center; font-size: 15px; font-weight: 700; margin: 14px 0 8px; }
-.paper-recipient { margin-bottom: 6px; }
-.paper-body { white-space: pre-line; min-height: 52px; padding: 4px 0; color: #222; }
-.paper-attach { margin-top: 6px; font-size: 11px; }
-.paper-sign { text-align: right; margin-top: 10px; display: flex; flex-direction: column; align-items: flex-end; }
-.paper-notes { text-align: left; font-size: 10px; color: #555; margin-top: 6px; }
+.paper-docnum { text-align: center; font-size: 12px; color: #333; font-family: var(--f-fs); }
+.paper-signer { float: right; font-family: var(--f-fs); }
+.paper-title { text-align: center; font-family: var(--f-xbs); font-size: 17px; line-height: 1.4; margin: 14px 0 8px; }
+.paper-recipient { margin-bottom: 6px; font-family: var(--f-fs); }
+.paper-body { white-space: pre-line; min-height: 52px; padding: 4px 0; color: #222; font-family: var(--f-fs); }
+.paper-body .body-line { font-family: var(--f-fs); }
+.paper-body .h1 { font-family: var(--f-ht); }
+.paper-body .h2 { font-family: var(--f-kt); }
+.paper-body .h3 { font-family: var(--f-fs); font-weight: 700; }
+.paper-body .h4 { font-family: var(--f-fs); }
+.paper-attach { margin-top: 6px; font-size: 12px; font-family: var(--f-fs); }
+.paper-sign { text-align: right; margin-top: 10px; display: flex; flex-direction: column; align-items: flex-end; font-family: var(--f-fs); }
+.paper-notes { text-align: left; font-size: 11px; color: #555; margin-top: 6px; font-family: var(--f-fs); }
 .paper-footerline { border-top: 1px solid #999; margin-top: 12px; }
-.paper-footer { font-size: 10px; color: #555; margin-top: 3px; }
+.paper-footer { font-size: 11px; color: #555; margin-top: 3px; font-family: var(--f-fs); }
 .paper span { display: inline; border-radius: 3px; padding: 1px 3px; transition: background .2s, outline .2s; }
 .paper span.hot { background: #ffe08a !important; outline: 2px solid #e4002b; color: #111 !important; }
 
