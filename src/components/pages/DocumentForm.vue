@@ -52,7 +52,7 @@
         </button>
       </div>
       <p class="wizard-tip">{{ steps[step - 1].tip }}
-        <button class="toggle-btn" @click="showStandards = !showStandards">{{ showStandards ? '− 隐藏填写依据' : '+ 显示填写依据' }}</button>
+        <button class="toggle-btn std-toggle" @click="showStandards = !showStandards">{{ showStandards ? '− 隐藏填写依据' : '+ 显示填写依据' }}</button>
       </p>
     </div>
 
@@ -730,7 +730,8 @@ textarea.mono { font-family: "PingFang SC", "Microsoft YaHei", sans-serif; line-
 .wizard-step.done { border-color: var(--primary); color: var(--primary); }
 .wizard-num { display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; border-radius: 50%; background: var(--border); color: var(--text); font-size: 11px; }
 .wizard-step.active .wizard-num { background: rgba(255,255,255,.25); color: #fff; }
-.wizard-tip { margin: 10px 0 0; font-size: 12px; color: var(--text-secondary); line-height: 1.6; }
+.wizard-tip { margin: 10px 0 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; font-size: 12px; color: var(--text-secondary); line-height: 1.6; }
+.std-toggle { width: auto; height: auto; padding: 2px 9px; white-space: nowrap; border-radius: 999px; }
 .step-nav { display: flex; justify-content: space-between; gap: 8px; margin: 16px 0 8px; }
 .step-next { margin-left: auto; }
 
