@@ -51,7 +51,9 @@
           <span class="wizard-label">{{ s.label }}</span>
         </button>
       </div>
-      <p class="wizard-tip">{{ steps[step - 1].tip }}</p>
+      <p class="wizard-tip">{{ steps[step - 1].tip }}
+        <button class="toggle-btn" @click="showStandards = !showStandards">{{ showStandards ? '− 隐藏填写依据' : '+ 显示填写依据' }}</button>
+      </p>
     </div>
 
     <!-- ========== 模板预设 ========== -->
@@ -96,30 +98,37 @@
         <div class="form-row optional">
           <label>红头名称 <span class="hint">就是公文顶部那个机关名称</span></label>
           <input v-model="formData.issuingAuthority" data-field="issuingAuthority" placeholder="选填：例如 国务院" class="wide" />
+          <StandardTip v-if="showStandards" field="issuingAuthority" />
         </div>
         <div class="form-row optional" v-if="formData.format !== 'order'">
           <label>发文字号 <span class="hint">如 国发〔2024〕15号</span></label>
           <input v-model="formData.documentNumber" data-field="documentNumber" placeholder="选填：例如 国发〔2024〕15号" class="wide" />
+          <StandardTip v-if="showStandards" field="documentNumber" />
         </div>
         <div class="form-row optional" v-else>
           <label>令号</label>
           <input v-model="formData.documentNumber" data-field="documentNumber" placeholder="选填：例如 第 1 号" class="wide" />
+          <StandardTip v-if="showStandards" field="documentNumber" />
         </div>
         <div class="form-row optional">
           <label>份号 <span class="hint">同一批文件的编号，如 000001</span></label>
           <input v-model="formData.serialNumber" data-field="serialNumber" placeholder="可选：000001" class="wide" />
+          <StandardTip v-if="showStandards" field="serialNumber" />
         </div>
         <div class="form-row optional">
           <label>保密等级 <span class="hint">绝密 / 机密 / 秘密，不涉密就不填</span></label>
           <input v-model="formData.securityLevel" data-field="securityLevel" placeholder="可选：绝密·永久" class="wide" />
+          <StandardTip v-if="showStandards" field="securityLevel" />
         </div>
         <div class="form-row optional">
           <label>紧急程度</label>
           <input v-model="formData.urgency" data-field="urgency" placeholder="可选：特急" class="wide" />
+          <StandardTip v-if="showStandards" field="urgency" />
         </div>
         <div class="form-row optional">
           <label>签发人 <span class="hint">向上级报送时才需要</span></label>
           <input v-model="formData.signerName" data-field="signerName" placeholder="可选（上行文）" class="wide" />
+          <StandardTip v-if="showStandards" field="signerName" />
         </div>
       </div>
     </div>
@@ -138,6 +147,7 @@
             <button class="btn-sm btn-danger" @click="removeJointOrg(i)" v-if="jointOrgs.length > 1">×</button>
           </div>
           <button class="btn btn-secondary" style="margin-top:4px;" @click="addJointOrg">＋ 添加机关</button>
+          <StandardTip v-if="showStandards" field="jointOrgs" />
         </div>
       </div>
     </div>
@@ -149,15 +159,18 @@
         <div class="form-row">
           <label>标题</label>
           <input v-model="formData.title" data-field="title" placeholder="公文的标题" class="wide" />
+          <StandardTip v-if="showStandards" field="title" />
         </div>
         <div class="form-row optional">
           <label>收文单位 <span class="hint">这份公文发给谁</span></label>
           <input v-model="formData.mainRecipients" data-field="mainRecipients" placeholder="可选" class="wide" />
+          <StandardTip v-if="showStandards" field="mainRecipients" />
         </div>
         <div class="form-row">
           <label>正文 <span class="hint">每段一行，自动识别标题</span></label>
           <textarea v-model="formData.bodyText" data-field="bodyText" rows="12" class="wide mono"
             placeholder="正文内容，按回车分段。&#10;&#10;一、一级标题（自动识别为黑体）&#10;（一）二级标题（自动识别为楷体）&#10;1. 三级标题（自动识别为仿宋加粗）&#10;正文段落自动首行缩进2字..."></textarea>
+          <StandardTip v-if="showStandards" field="bodyText" />
         </div>
 
         <div class="writing-helper">
@@ -182,14 +195,17 @@
         <div class="form-row optional">
           <label>落款单位 <span class="hint">盖章、负责的单位</span></label>
           <input v-model="formData.issuingOrg" data-field="issuingOrg" placeholder="可选" class="wide" />
+          <StandardTip v-if="showStandards" field="issuingOrg" />
         </div>
         <div class="form-row optional">
           <label>成文日期 <span class="hint">文件签发的那天</span> <button class="btn-sm btn-inline" @click="setToday('date')">填入今天</button></label>
           <input v-model="formData.date" data-field="date" placeholder="可选：2024年1月1日" class="wide" />
+          <StandardTip v-if="showStandards" field="date" />
         </div>
         <div class="form-row optional">
           <label>附注</label>
           <input v-model="formData.notes" data-field="notes" placeholder="可选" class="wide" />
+          <StandardTip v-if="showStandards" field="notes" />
         </div>
       </div>
     </div>
@@ -201,6 +217,7 @@
         <div class="form-row optional">
           <label>附件说明</label>
           <input v-model="formData.attachmentDesc" data-field="attachmentDesc" placeholder="附件：1. ×××" class="wide" />
+          <StandardTip v-if="showStandards" field="attachmentDesc" />
         </div>
         <div style="margin-top:8px;">
           <span class="hint">系统自动为每份附件另面编排（§7.3.7）</span>
@@ -209,6 +226,7 @@
           <input v-model="attachNames[i]" :placeholder="`附件名称 ${i + 1}`" class="wide" />
           <button class="btn-sm btn-danger" @click="removeAttach(i)" v-if="attachNames.length > 1">×</button>
         </div>
+        <StandardTip v-if="showStandards" field="attachNames" />
         <button class="btn btn-secondary" style="margin-top:4px;" @click="addAttach">＋ 添加附件</button>
       </div>
     </div>
@@ -219,6 +237,7 @@
       <div v-show="sections.seal">
         <p class="hint" style="margin-bottom:8px;">上传印章图片（PNG 格式，建议透明背景）</p>
         <input type="file" accept="image/png,image/jpeg" @change="onSealUpload" />
+        <StandardTip v-if="showStandards" field="seal" />
         <div v-if="sealPreview" style="margin-top:8px;">
           <img :src="sealPreview" style="max-width:120px;border:1px solid #ddd;border-radius:4px;" />
           <div class="form-row" style="margin-top:4px;">
@@ -237,14 +256,17 @@
         <div class="form-row optional">
           <label>抄送机关</label>
           <input v-model="formData.ccList" data-field="ccList" placeholder="可选" class="wide" />
+          <StandardTip v-if="showStandards" field="ccList" />
         </div>
         <div class="form-row optional">
           <label>印发机关</label>
           <input v-model="formData.publishingOrg" data-field="publishingOrg" placeholder="可选" class="wide" />
+          <StandardTip v-if="showStandards" field="publishingOrg" />
         </div>
         <div class="form-row optional">
           <label>印发日期 <button class="btn-sm btn-inline" @click="setToday('publishDate')">填入今天</button></label>
           <input v-model="formData.publishDate" data-field="publishDate" placeholder="可选" class="wide" />
+          <StandardTip v-if="showStandards" field="publishDate" />
         </div>
       </div>
     </div>
@@ -283,6 +305,7 @@
 
 <script setup lang="ts">
 import { ref, computed, reactive, watch, onMounted } from 'vue'
+import StandardTip from './StandardTip.vue'
 import { generateDocument, downloadDocx, downloadTemplate, TEMPLATE_PRESETS } from '../../engine/docx-gen'
 import type { DocumentData, DocumentFormat, TemplatePreset } from '../../engine/docx-gen'
 
@@ -307,6 +330,7 @@ const steps = [
 const step = ref(1)
 const focusField = ref('')
 const previewOpen = ref(true)
+const showStandards = ref(true)
 
 const fieldLabel = (field: string) => ({
   serialNumber: '份号', securityLevel: '保密等级', urgency: '紧急程度',
