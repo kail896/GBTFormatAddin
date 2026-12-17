@@ -671,11 +671,11 @@ textarea.mono { font-family: "PingFang SC", "Microsoft YaHei", sans-serif; line-
 /* 填写位置预览：模拟一张公文纸，字段高亮 */
 .gongwen-layout { display: grid; grid-template-columns: 1fr; gap: 16px; }
 @media (min-width: 1180px) {
-  .gongwen-layout { grid-template-columns: 380px minmax(0, 1fr); align-items: start; }
+  .gongwen-layout { grid-template-columns: minmax(460px, 34%) minmax(0, 1fr); align-items: start; }
   .preview-column { position: sticky; top: 12px; max-height: calc(100vh - 32px); overflow: auto; }
 }
 .preview-map {
-  margin-bottom: 0; padding: 12px; border: 1px solid var(--border);
+  margin-bottom: 0; padding: 16px; border: 1px solid var(--border);
   border-radius: 8px; background: var(--bg-card);
   box-shadow: 0 6px 20px rgba(0,0,0,.12);
 }
@@ -695,27 +695,27 @@ textarea.mono { font-family: "PingFang SC", "Microsoft YaHei", sans-serif; line-
   --f-kt: "KaiTi", "楷体", "STKaiti", serif;
   --f-xbs: "方正小标宋简体", "FZXiaoBiaoSong-B05S", "STSong", serif;
   background: #fff; color: #111; border: 1px solid #d8d8d8; border-radius: 4px;
-  padding: 14px 18px; font-family: var(--f-fs); font-size: 12px; line-height: 1.8;
+  padding: 20px 24px; font-family: var(--f-fs); font-size: 14px; line-height: 1.8;
 }
-.paper-meta { display: flex; justify-content: space-between; gap: 8px; color: #555; font-size: 11px; font-family: var(--f-fs); }
-.paper-meta span:nth-child(2), .paper-meta span:nth-child(3) { font-family: var(--f-ht); font-size: 12px; }
-.paper-head { text-align: center; color: #c00000; font-family: var(--f-xbs); font-size: 26px; line-height: 1.2; letter-spacing: 2px; margin-top: 10px; }
-.paper-redline { border-top: 2px solid #c00000; margin: 6px 0 4px; }
-.paper-docnum { text-align: center; font-size: 12px; color: #333; font-family: var(--f-fs); }
+.paper-meta { display: flex; justify-content: space-between; gap: 8px; color: #555; font-size: 13px; font-family: var(--f-fs); }
+.paper-meta span:nth-child(2), .paper-meta span:nth-child(3) { font-family: var(--f-ht); font-size: 14px; }
+.paper-head { text-align: center; color: #c00000; font-family: var(--f-xbs); font-size: 32px; line-height: 1.2; letter-spacing: 2px; margin-top: 12px; }
+.paper-redline { border-top: 2px solid #c00000; margin: 8px 0 4px; }
+.paper-docnum { text-align: center; font-size: 14px; color: #333; font-family: var(--f-fs); }
 .paper-signer { float: right; font-family: var(--f-fs); }
-.paper-title { text-align: center; font-family: var(--f-xbs); font-size: 17px; line-height: 1.4; margin: 14px 0 8px; }
+.paper-title { text-align: center; font-family: var(--f-xbs); font-size: 21px; line-height: 1.4; margin: 16px 0 8px; }
 .paper-recipient { margin-bottom: 6px; font-family: var(--f-fs); }
-.paper-body { white-space: pre-line; min-height: 52px; padding: 4px 0; color: #222; font-family: var(--f-fs); }
+.paper-body { white-space: pre-line; min-height: 60px; padding: 4px 0; color: #222; font-family: var(--f-fs); }
 .paper-body .body-line { font-family: var(--f-fs); }
 .paper-body .h1 { font-family: var(--f-ht); }
 .paper-body .h2 { font-family: var(--f-kt); }
 .paper-body .h3 { font-family: var(--f-fs); font-weight: 700; }
 .paper-body .h4 { font-family: var(--f-fs); }
-.paper-attach { margin-top: 6px; font-size: 12px; font-family: var(--f-fs); }
+.paper-attach { margin-top: 6px; font-size: 14px; font-family: var(--f-fs); }
 .paper-sign { text-align: right; margin-top: 10px; display: flex; flex-direction: column; align-items: flex-end; font-family: var(--f-fs); }
-.paper-notes { text-align: left; font-size: 11px; color: #555; margin-top: 6px; font-family: var(--f-fs); }
+.paper-notes { text-align: left; font-size: 13px; color: #555; margin-top: 6px; font-family: var(--f-fs); }
 .paper-footerline { border-top: 1px solid #999; margin-top: 12px; }
-.paper-footer { font-size: 11px; color: #555; margin-top: 3px; font-family: var(--f-fs); }
+.paper-footer { font-size: 13px; color: #555; margin-top: 4px; font-family: var(--f-fs); }
 .paper span { display: inline; border-radius: 3px; padding: 1px 3px; transition: background .2s, outline .2s; }
 .paper .hot { background: #ffe08a !important; outline: 2px solid #e4002b; color: #111 !important; border-radius: 3px; }
 
